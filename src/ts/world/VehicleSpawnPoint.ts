@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ISpawnPoint } from '../interfaces/ISpawnPoint';
+import { ISpawnPoint, SpawnPointSpawnOptions } from '../interfaces/ISpawnPoint';
 import { World } from '../world/World';
 import { Helicopter } from '../vehicles/Helicopter';
 import { Airplane } from '../vehicles/Airplane';
@@ -9,7 +9,6 @@ import { Vehicle } from '../vehicles/Vehicle';
 import { Character } from '../characters/Character';
 import { FollowPath } from '../characters/character_ai/FollowPath';
 import { LoadingManager } from '../core/LoadingManager';
-import { IWorldEntity } from '../interfaces/IWorldEntity';
 
 export class VehicleSpawnPoint implements ISpawnPoint
 {
@@ -24,8 +23,10 @@ export class VehicleSpawnPoint implements ISpawnPoint
 		this.object = object;
 	}
 
-	public spawn(loadingManager: LoadingManager, world: World): void
+	public spawn(loadingManager: LoadingManager, world: World, options?: SpawnPointSpawnOptions): void
 	{
+		if (options?.skip) return;
+
 		loadingManager.loadGLTF('build/assets/' + this.type + '.glb', (model: any) =>
 		{
 			let vehicle: Vehicle = this.getNewVehicleByType(model, this.type);
@@ -38,21 +39,35 @@ export class VehicleSpawnPoint implements ISpawnPoint
 
 			vehicle.setPosition(worldPos.x, worldPos.y + 1, worldPos.z);
 			vehicle.collision.quaternion.copy(Utils.cannonQuat(worldQuat));
+			if (options?.networkOwnerId !== undefined)
+			{
+				vehicle.networkOwnerId = options.networkOwnerId;
+			}
 			world.add(vehicle);
+			options?.onVehicleSpawned?.(vehicle);
 
-			if (this.driver !== undefined)
+			const driver = options?.driver ?? this.driver;
+			if (driver !== undefined)
 			{
 				loadingManager.loadGLTF('build/assets/boxman.glb', (charModel) =>
 				{
 					let character = new Character(charModel);
+					if (options?.networkOwnerId !== undefined)
+					{
+						character.networkOwnerId = options.networkOwnerId;
+					}
 					world.add(character);
 					character.teleportToVehicle(vehicle, vehicle.seats[0]);
+					options?.onCharacterSpawned?.(character);
 
-					if (this.driver === 'player')
+					if (driver === 'player')
 					{
-						character.takeControl();
+						if (options?.takeControl)
+						{
+							character.takeControl();
+						}
 					}
-					else if (this.driver === 'ai')
+					else if (driver === 'ai')
 					{
 						if (this.firstAINode !== undefined)
 						{
@@ -60,11 +75,11 @@ export class VehicleSpawnPoint implements ISpawnPoint
 							for (const pathName in world.paths) {
 								if (world.paths.hasOwnProperty(pathName)) {
 									const path = world.paths[pathName];
-									
+
 									for (const nodeName in path.nodes) {
 										if (Object.prototype.hasOwnProperty.call(path.nodes, nodeName)) {
 											const node = path.nodes[nodeName];
-											
+
 											if (node.object.name === this.firstAINode)
 											{
 												character.setBehaviour(new FollowPath(node, 10));

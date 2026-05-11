@@ -28,11 +28,19 @@ export interface WorldSnapshotMessage {
     entities: EntitySnapshot[];
     players: PlayerControlState[];
 }
+export interface LaunchScenarioMessage {
+    type: 'launch_scenario';
+    scenarioId: string;
+}
+export interface RestartScenarioMessage {
+    type: 'restart_scenario';
+    scenarioId: string;
+}
 export interface HostUnavailableMessage {
     type: 'host_unavailable';
 }
 export interface HostExistsMessage {
     type: 'host_exists';
 }
-export declare type ClientToServerMessage = JoinRoomMessage | InputUpdateMessage;
-export declare type ServerToClientMessage = AssignPlayerMessage | PeerJoinedMessage | PeerLeftMessage | WorldSnapshotMessage | HostUnavailableMessage | HostExistsMessage | InputUpdateMessage;
+export declare type ClientToServerMessage = JoinRoomMessage | InputUpdateMessage | LaunchScenarioMessage | RestartScenarioMessage | WorldSnapshotMessage;
+export declare type ServerToClientMessage = AssignPlayerMessage | PeerJoinedMessage | PeerLeftMessage | WorldSnapshotMessage | HostUnavailableMessage | HostExistsMessage | InputUpdateMessage | LaunchScenarioMessage | RestartScenarioMessage;

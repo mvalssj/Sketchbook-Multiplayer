@@ -2,6 +2,7 @@ import { World } from '../world/World';
 import { Character } from '../characters/Character';
 import { IControllable } from '../interfaces/IControllable';
 import { IWorldEntity } from '../interfaces/IWorldEntity';
+import { ISpawnPoint } from '../interfaces/ISpawnPoint';
 
 export abstract class NetworkSession
 {
@@ -69,5 +70,30 @@ export abstract class NetworkSession
 	public onCharacterStopControlling(character: Character): void
 	{
 		return;
+	}
+
+	public beforeLaunchScenario(scenarioId: string): void
+	{
+		return;
+	}
+
+	public afterLaunchScenario(scenarioId: string): void
+	{
+		return;
+	}
+
+	public beforeRestartScenario(scenarioId: string): void
+	{
+		return;
+	}
+
+	public afterRestartScenario(scenarioId: string): void
+	{
+		return;
+	}
+
+	public shouldSkipSpawnPoint(spawnPoint: ISpawnPoint): boolean
+	{
+		return false;
 	}
 }

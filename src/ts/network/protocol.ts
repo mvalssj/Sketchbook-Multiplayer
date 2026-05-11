@@ -35,6 +35,16 @@ export interface WorldSnapshotMessage {
 	players: PlayerControlState[];
 }
 
+export interface LaunchScenarioMessage {
+	type: 'launch_scenario';
+	scenarioId: string;
+}
+
+export interface RestartScenarioMessage {
+	type: 'restart_scenario';
+	scenarioId: string;
+}
+
 export interface HostUnavailableMessage {
 	type: 'host_unavailable';
 }
@@ -43,5 +53,5 @@ export interface HostExistsMessage {
 	type: 'host_exists';
 }
 
-export type ClientToServerMessage = JoinRoomMessage | InputUpdateMessage;
-export type ServerToClientMessage = AssignPlayerMessage | PeerJoinedMessage | PeerLeftMessage | WorldSnapshotMessage | HostUnavailableMessage | HostExistsMessage | InputUpdateMessage;
+export type ClientToServerMessage = JoinRoomMessage | InputUpdateMessage | LaunchScenarioMessage | RestartScenarioMessage | WorldSnapshotMessage;
+export type ServerToClientMessage = AssignPlayerMessage | PeerJoinedMessage | PeerLeftMessage | WorldSnapshotMessage | HostUnavailableMessage | HostExistsMessage | InputUpdateMessage | LaunchScenarioMessage | RestartScenarioMessage;

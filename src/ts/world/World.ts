@@ -70,6 +70,7 @@ export class World
 	public networkRole: 'single' | 'host' | 'client' = 'single';
 	public networkFollowTarget: THREE.Object3D;
 	public autoLaunchScenarios: boolean = true;
+	public activeScenario: Scenario;
 
 	private lastScenarioID: string;
 
@@ -423,24 +424,32 @@ export class World
 	public launchScenario(scenarioID: string, loadingManager?: LoadingManager): void
 	{
 		this.lastScenarioID = scenarioID;
+		this.networkSession?.beforeLaunchScenario(scenarioID);
 
 		this.clearEntities();
+		this.activeScenario = undefined;
 
-		// Launch default scenario
 		if (!loadingManager) loadingManager = new LoadingManager(this);
 		for (const scenario of this.scenarios) {
+			if (scenario.id === scenarioID) {
+				this.activeScenario = scenario;
+			}
 			if (scenario.id === scenarioID || scenario.spawnAlways) {
 				scenario.launch(loadingManager, this);
 			}
 		}
+
+		this.networkSession?.afterLaunchScenario(scenarioID);
 	}
 
 	public restartScenario(): void
 	{
 		if (this.lastScenarioID !== undefined)
 		{
+			this.networkSession?.beforeRestartScenario(this.lastScenarioID);
 			document.exitPointerLock();
 			this.launchScenario(this.lastScenarioID);
+			this.networkSession?.afterRestartScenario(this.lastScenarioID);
 		}
 		else
 		{

@@ -2,6 +2,7 @@ import { World } from '../world/World';
 import { Character } from '../characters/Character';
 import { IControllable } from '../interfaces/IControllable';
 import { IWorldEntity } from '../interfaces/IWorldEntity';
+import { ISpawnPoint } from '../interfaces/ISpawnPoint';
 export declare abstract class NetworkSession {
     world: World;
     playerId: string;
@@ -19,4 +20,9 @@ export declare abstract class NetworkSession {
     onCharacterTakeControl(character: Character): void;
     onCharacterStartControlling(character: Character, controllable: IControllable): void;
     onCharacterStopControlling(character: Character): void;
+    beforeLaunchScenario(scenarioId: string): void;
+    afterLaunchScenario(scenarioId: string): void;
+    beforeRestartScenario(scenarioId: string): void;
+    afterRestartScenario(scenarioId: string): void;
+    shouldSkipSpawnPoint(spawnPoint: ISpawnPoint): boolean;
 }

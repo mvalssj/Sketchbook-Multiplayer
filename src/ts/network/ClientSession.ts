@@ -22,6 +22,7 @@ export class ClientSession extends NetworkSession
 	private playerStates: { [playerId: string]: PlayerControlState } = {};
 	private latestSnapshots: { [networkId: string]: EntitySnapshot } = {};
 	private localControlledEntityId: string = null;
+	private scenarioResetToken: number = 0;
 
 	constructor(serverUrl: string, roomId: string)
 	{
@@ -78,6 +79,18 @@ export class ClientSession extends NetworkSession
 			return;
 		}
 
+		if (message.type === 'launch_scenario')
+		{
+			this.resetScenarioState();
+			return;
+		}
+
+		if (message.type === 'restart_scenario')
+		{
+			this.resetScenarioState();
+			return;
+		}
+
 		if (message.type === 'world_snapshot')
 		{
 			this.applyWorldSnapshot(message.entities, message.players);
@@ -131,11 +144,17 @@ export class ClientSession extends NetworkSession
 	{
 		if (this.world.entityRegistry.has(snapshot.networkId) || this.pendingEntities[snapshot.networkId]) return;
 		this.pendingEntities[snapshot.networkId] = true;
+		const resetToken = this.scenarioResetToken;
 
 		if (snapshot.kind === 'character')
 		{
 			this.entityFactory.createCharacter().then((character) =>
 			{
+				if (resetToken !== this.scenarioResetToken || this.latestSnapshots[snapshot.networkId] === undefined)
+				{
+					delete this.pendingEntities[snapshot.networkId];
+					return;
+				}
 				character.networkId = snapshot.networkId;
 				character.networkMode = 'replica';
 				character.networkOwnerId = snapshot.networkOwnerId;
@@ -157,6 +176,11 @@ export class ClientSession extends NetworkSession
 		{
 			this.entityFactory.createVehicle(snapshot.kind).then((vehicle) =>
 			{
+				if (resetToken !== this.scenarioResetToken || this.latestSnapshots[snapshot.networkId] === undefined)
+				{
+					delete this.pendingEntities[snapshot.networkId];
+					return;
+				}
 				vehicle.networkId = snapshot.networkId;
 				vehicle.networkMode = 'replica';
 				vehicle.networkOwnerId = snapshot.networkOwnerId;
@@ -207,6 +231,25 @@ export class ClientSession extends NetworkSession
 		vehicle.quaternion.set(snapshot.quaternion.x, snapshot.quaternion.y, snapshot.quaternion.z, snapshot.quaternion.w);
 		vehicle.replicaWheelStates = snapshot.wheels;
 		vehicle.updateMatrixWorld();
+	}
+
+	private resetScenarioState(): void
+	{
+		this.scenarioResetToken++;
+		this.world.networkFollowTarget = undefined;
+		this.localControlledEntityId = null;
+		this.latestSnapshots = {};
+		this.playerStates = {};
+		this.pendingEntities = {};
+		this.world.entityRegistry.allIds().forEach((networkId) =>
+		{
+			const entity = this.world.entityRegistry.get(networkId) as any;
+			if (entity !== undefined)
+			{
+				this.world.remove(entity);
+				this.world.entityRegistry.unregister(networkId);
+			}
+		});
 	}
 
 	private sendInputState(): void

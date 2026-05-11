@@ -99,7 +99,7 @@ wss.on('connection', (socket) => {
       return;
     }
 
-    if (message.type === 'world_snapshot' && socket.role === 'host') {
+    if ((message.type === 'world_snapshot' || message.type === 'launch_scenario' || message.type === 'restart_scenario') && socket.role === 'host') {
       broadcastToClients(room, message);
       return;
     }

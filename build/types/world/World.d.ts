@@ -50,6 +50,7 @@ export declare class World {
     networkRole: 'single' | 'host' | 'client';
     networkFollowTarget: THREE.Object3D;
     autoLaunchScenarios: boolean;
+    activeScenario: Scenario;
     private lastScenarioID;
     constructor(worldScenePath?: any, options?: {
         autoLaunchScenarios?: boolean;

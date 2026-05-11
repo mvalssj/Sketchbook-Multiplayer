@@ -62,12 +62,13 @@ export class LoadingManager
 
 		if (this.isLoadingDone())
 		{
-			if (this.onFinishedCallback !== undefined) 
+			if (this.onFinishedCallback !== undefined)
 			{
 				this.onFinishedCallback();
 			}
 			else
 			{
+				this.world.setTimeScale(1);
 				UIManager.setUserInterfaceVisible(true);
 			}
 

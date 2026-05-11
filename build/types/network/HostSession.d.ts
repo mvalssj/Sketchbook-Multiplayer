@@ -1,16 +1,20 @@
 import { Character } from '../characters/Character';
 import { IControllable } from '../interfaces/IControllable';
+import { ISpawnPoint } from '../interfaces/ISpawnPoint';
 import { IWorldEntity } from '../interfaces/IWorldEntity';
 import { World } from '../world/World';
 import { NetworkSession } from './NetworkSession';
 export declare class HostSession extends NetworkSession {
     private socket;
-    private entityFactory;
+    private assetLoader;
     private remoteInputs;
     private playerCharacters;
     private playerControlledEntities;
     private snapshotTimer;
     private entityIdCounter;
+    private playerOrder;
+    private reservedSpawnPoints;
+    private playerSpawnAssignments;
     constructor(serverUrl: string, roomId: string);
     attach(world: World): void;
     beforeWorldUpdate(timeStep: number, unscaledTimeStep: number): void;
@@ -19,8 +23,18 @@ export declare class HostSession extends NetworkSession {
     onCharacterTakeControl(character: Character): void;
     onCharacterStartControlling(character: Character, controllable: IControllable): void;
     onCharacterStopControlling(character: Character): void;
+    beforeLaunchScenario(scenarioId: string): void;
+    afterLaunchScenario(scenarioId: string): void;
+    beforeRestartScenario(scenarioId: string): void;
+    shouldSkipSpawnPoint(spawnPoint: ISpawnPoint): boolean;
     private onMessage;
-    private spawnRemotePlayer;
+    private registerPlayer;
+    private prepareScenarioAssignments;
+    private spawnJoinedPlayer;
+    private getAssignedSpawnIndex;
+    private spawnPlayersForScenario;
+    private spawnPlayerAtSpawnPoint;
+    private spawnRemotePlayerFallback;
     private removeRemotePlayer;
     private broadcastSnapshot;
     private createCharacterSnapshot;
@@ -28,6 +42,9 @@ export declare class HostSession extends NetworkSession {
     private toVectorState;
     private applyPressedCodes;
     private getSpawnBasePosition;
+    private getOrderedPlayers;
+    private getScenarioById;
+    private getScenarioLoadingManager;
     private generateEntityId;
     private send;
 }

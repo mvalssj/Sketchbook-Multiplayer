@@ -103,10 +103,18 @@ export class Scenario
 		this.world.scenarioGUIFolder.add(this.world.params, this.name);
 	}
 
+	public getSpawnPoints(): ISpawnPoint[]
+	{
+		return this.spawnPoints.slice();
+	}
+
 	public launch(loadingManager: LoadingManager, world: World): void
 	{
 		this.spawnPoints.forEach((sp) => {
-			sp.spawn(loadingManager, world);
+			sp.spawn(loadingManager, world, {
+				skip: world.networkSession?.shouldSkipSpawnPoint(sp) || false,
+				takeControl: world.networkRole !== 'host' && world.networkRole !== 'client'
+			});
 		});
 
 		if (!this.spawnAlways)

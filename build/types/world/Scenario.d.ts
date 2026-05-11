@@ -1,3 +1,4 @@
+import { ISpawnPoint } from '../interfaces/ISpawnPoint';
 import { World } from '../world/World';
 import { LoadingManager } from '../core/LoadingManager';
 export declare class Scenario {
@@ -14,5 +15,6 @@ export declare class Scenario {
     private initialCameraAngle;
     constructor(root: THREE.Object3D, world: World);
     createLaunchLink(): void;
+    getSpawnPoints(): ISpawnPoint[];
     launch(loadingManager: LoadingManager, world: World): void;
 }

@@ -12,6 +12,7 @@ export declare class ClientSession extends NetworkSession {
     private playerStates;
     private latestSnapshots;
     private localControlledEntityId;
+    private scenarioResetToken;
     constructor(serverUrl: string, roomId: string);
     attach(world: World): void;
     afterWorldUpdate(timeStep: number, unscaledTimeStep: number): void;
@@ -24,6 +25,7 @@ export declare class ClientSession extends NetworkSession {
     private applySnapshot;
     private applyCharacterSnapshot;
     private applyVehicleSnapshot;
+    private resetScenarioState;
     private sendInputState;
     private createInputState;
     private updatePressedCode;
