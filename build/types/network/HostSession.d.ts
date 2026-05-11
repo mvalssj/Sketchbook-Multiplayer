@@ -1,0 +1,33 @@
+import { Character } from '../characters/Character';
+import { IControllable } from '../interfaces/IControllable';
+import { IWorldEntity } from '../interfaces/IWorldEntity';
+import { World } from '../world/World';
+import { NetworkSession } from './NetworkSession';
+export declare class HostSession extends NetworkSession {
+    private socket;
+    private entityFactory;
+    private remoteInputs;
+    private playerCharacters;
+    private playerControlledEntities;
+    private snapshotTimer;
+    private entityIdCounter;
+    constructor(serverUrl: string, roomId: string);
+    attach(world: World): void;
+    beforeWorldUpdate(timeStep: number, unscaledTimeStep: number): void;
+    afterWorldUpdate(timeStep: number, unscaledTimeStep: number): void;
+    onEntityAdded(entity: IWorldEntity): void;
+    onCharacterTakeControl(character: Character): void;
+    onCharacterStartControlling(character: Character, controllable: IControllable): void;
+    onCharacterStopControlling(character: Character): void;
+    private onMessage;
+    private spawnRemotePlayer;
+    private removeRemotePlayer;
+    private broadcastSnapshot;
+    private createCharacterSnapshot;
+    private createVehicleSnapshot;
+    private toVectorState;
+    private applyPressedCodes;
+    private getSpawnBasePosition;
+    private generateEntityId;
+    private send;
+}

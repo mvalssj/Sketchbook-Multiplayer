@@ -1,0 +1,31 @@
+import { IWorldEntity } from '../interfaces/IWorldEntity';
+import { World } from '../world/World';
+import { NetworkSession } from './NetworkSession';
+export declare class ClientSession extends NetworkSession {
+    private socket;
+    private entityFactory;
+    private controller;
+    private pressedCodes;
+    private lastSentState;
+    private sendTimer;
+    private pendingEntities;
+    private playerStates;
+    private latestSnapshots;
+    private localControlledEntityId;
+    constructor(serverUrl: string, roomId: string);
+    attach(world: World): void;
+    afterWorldUpdate(timeStep: number, unscaledTimeStep: number): void;
+    handleKeyboardEvent(event: KeyboardEvent, code: string, pressed: boolean): void;
+    handleMouseButton(event: MouseEvent, code: string, pressed: boolean): void;
+    onEntityAdded(entity: IWorldEntity): void;
+    private onMessage;
+    private applyWorldSnapshot;
+    private ensureEntity;
+    private applySnapshot;
+    private applyCharacterSnapshot;
+    private applyVehicleSnapshot;
+    private sendInputState;
+    private createInputState;
+    private updatePressedCode;
+    private send;
+}

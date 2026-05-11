@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<title>Sketchbook</title>
+</head>
+
+<body>
+	<script src="build/sketchbook.min.js"></script>
+	<script>
+		const params = new URLSearchParams(window.location.search);
+		const world = Sketchbook.bootstrapWorld({
+			scenePath: 'build/assets/world.glb',
+			mode: params.get('mode') || 'single',
+			roomId: params.get('room') || 'lan',
+			serverUrl: params.get('server') || ('ws://' + window.location.hostname + ':2567')
+		});
+	</script>
+</body>
+
+</html>
